@@ -59,8 +59,57 @@ This is an optional setting within `config.toml`. Infoblox is a network applianc
 ### Git Integration
 This is an optional setting within `config.toml`. This feature serves as a backup repository for vip changes. 
 
+### LDAP Integration
+LDAP authentication and authorization is handled by the [authentication](https://github.com/ticketmaster/authentication) package. Details on how to configure the `authentication.yaml` file are listed there. The provided `authentication.yaml` file includes default route definitions. Please set fields accordingly.
+
+### Cross-Origin Resource Sharing (CORS)
+This is an optional setting within `config.toml`. Populate this list with authorized domain origins for AJAX queries. If you plan to deploy the lbAPI-UI, you will need to set this value to permit AJAX calls from the UI.
+
 ### Environmental Variables
 The API supports both environmental variables and static config (.toml). Environmental variables are defined inside of [config.config.go](https://github.com/ticketmaster/lbapi/blob/master/config/config.go). The logic first checks to see if `./etc/config.toml` exists. If this file is missing, it will fallback and check to see if the environmental variables are set.
 
-### Start Up
+### Netscaler and AVI Integration
+These sections are defined in the the `config.toml`. Please populate the credentials with the proper credentials for logging into the appliances. This should be a service account - not a user. This account will also need Administrator access on the appliances.
 
+#### Audit Logging
+Any changes made on the load balancer uses the service account set in `config.toml`. The `authentication` package, in conjunction with `glog`, captures which users performed the change. An admin can forward these logs to a SYSLOG collector for storage and analysis.
+
+### Start Up
+- The lbAPI binary will run on Linux, Windows or MacOS. 
+- Prior to executing the binary, be sure to configure the files under `./etc` (see above). The `etc` directory and required configuration files must reside in the same directory as the binary.
+- For quick deployments, use the Dockerfile or Docker-Compose. The Docker file is defined to run the API as a non-root user.
+- Following execution, the application will check to see if the required fields are set in the `config.toml` file.
+- If debugging is enabled on main.go, you will see the following:
+
+```
+[GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+[GIN-debug] POST   /login                    --> git.tmaws.io/tmnet/authentication/gin.Login (4 handlers)
+[GIN-debug] HEAD   /                         --> main.main.func1 (5 handlers)
+[GIN-debug] GET    /                         --> main.main.func2 (5 handlers)
+[GIN-debug] GET    /api/v1/loadbalancer      --> git.tmaws.io/tmnet/tools/lbapi/handler.Handler.Fetch-fm (5 handlers)
+[GIN-debug] GET    /api/v1/loadbalancer/:id  --> git.tmaws.io/tmnet/tools/lbapi/handler.Handler.FetchByID-fm (5 handlers)
+[GIN-debug] PUT    /api/v1/loadbalancer      --> git.tmaws.io/tmnet/tools/lbapi/handler.Handler.Modify-fm (5 handlers)
+[GIN-debug] POST   /api/v1/loadbalancer      --> git.tmaws.io/tmnet/tools/lbapi/handler.Handler.Create-fm (5 handlers)
+[GIN-debug] DELETE /api/v1/loadbalancer/:id  --> git.tmaws.io/tmnet/tools/lbapi/handler.Handler.Delete-fm (5 handlers)
+[GIN-debug] POST   /api/v1/source/loadbalancer --> git.tmaws.io/tmnet/tools/lbapi/handler.Handler.ImportAll-fm (5 handlers)
+[GIN-debug] GET    /api/v1/virtualserver     --> git.tmaws.io/tmnet/tools/lbapi/handler.Handler.Fetch-fm (5 handlers)
+[GIN-debug] GET    /api/v1/virtualserver/:id --> git.tmaws.io/tmnet/tools/lbapi/handler.Handler.FetchByID-fm (5 handlers)
+[GIN-debug] PUT    /api/v1/virtualserver     --> git.tmaws.io/tmnet/tools/lbapi/handler.Handler.Modify-fm (5 handlers)
+[GIN-debug] POST   /api/v1/virtualserver     --> git.tmaws.io/tmnet/tools/lbapi/handler.Handler.Create-fm (5 handlers)
+[GIN-debug] DELETE /api/v1/virtualserver/:id --> git.tmaws.io/tmnet/tools/lbapi/handler.Handler.Delete-fm (5 handlers)
+[GIN-debug] POST   /api/v1/source/virtualserver --> git.tmaws.io/tmnet/tools/lbapi/handler.Handler.ImportAll-fm (5 handlers)
+[GIN-debug] GET    /api/v1/simple/virtualserver --> git.tmaws.io/tmnet/tools/lbapi/handler.Handler.FetchVs-fm (5 handlers)
+[GIN-debug] POST   /api/v1/backup/virtualserver --> git.tmaws.io/tmnet/tools/lbapi/handler.Handler.Backup-fm (5 handlers)
+[GIN-debug] POST   /api/v1/migrate/virtualserver/:id --> git.tmaws.io/tmnet/tools/lbapi/handler.Handler.StageMigration-fm (5 handlers)
+[GIN-debug] PUT    /api/v1/migrate/virtualserver/:id --> git.tmaws.io/tmnet/tools/lbapi/handler.Handler.Migrate-fm (5 handlers)
+[GIN-debug] GET    /api/v1/migrate/virtualserver/:id --> git.tmaws.io/tmnet/tools/lbapi/handler.Handler.FetchStaged-fm (5 handlers)
+[GIN-debug] GET    /api/v1/recycle           --> git.tmaws.io/tmnet/tools/lbapi/handler.Handler.Fetch-fm (5 handlers)
+[GIN-debug] GET    /api/v1/recycle/:id       --> git.tmaws.io/tmnet/tools/lbapi/handler.Handler.FetchByID-fm (5 handlers)
+[GIN-debug] PUT    /api/v1/recycle           --> git.tmaws.io/tmnet/tools/lbapi/handler.Handler.Modify-fm (5 handlers)
+[GIN-debug] POST   /api/v1/recycle           --> git.tmaws.io/tmnet/tools/lbapi/handler.Handler.Create-fm (5 handlers)
+[GIN-debug] DELETE /api/v1/recycle/:id       --> git.tmaws.io/tmnet/tools/lbapi/handler.Handler.Delete-fm (5 handlers)
+[GIN-debug] Listening and serving HTTPS on :8443
+```
