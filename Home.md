@@ -1,9 +1,9 @@
 # Table of Contents
 ## Deployment
-- [Walkthrough](walkthrough.md)
+- [Walkthrough](walkthrough)
 ## Usage
-- [Virtual Server (virtualserver)](virtualserver.md)
-- [Load Balancer (loadbalancer)](lb.md)
-- [Collection (source)](collection.md)
-- [Migration (migrate)](migration.md)
-- [Recycle Bin (recycle)](recycle.md)
+- [Virtual Server (virtualserver)](virtualserver)
+- [Load Balancer (loadbalancer)](loadbalancer)
+- [Collection (source)](source)
+- [Migration (migrate)](migration)
+- [Recycle Bin (recycle)](recycle)
