@@ -61,7 +61,7 @@ Retrieves records. Supported arguments include:
 
 - **limit**, number of records to return
 - **offset**, if limit is 5, and total records is 10, then the offset would be 6 for the following page
-- /<record id>, returns only the record queried
+- /*record_id*, returns only the record queried
 
 ```
 GET https://<MY_API_INSTANCE>/api/v1/virtualserver #returns ALL records
