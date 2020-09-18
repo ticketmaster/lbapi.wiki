@@ -1,8 +1,6 @@
 # Virtual Server
 
-Virtual servers are managed via the **virtualserver** route and package. Requests made to this route are asynchronous, with the ex
-
-
+Virtual servers are managed via the **virtualserver** route and package. Requests made to this route are asynchronous, with the exception of Fetch. Some clusters have over 1000 virtual services, so it's always best practice to include the `limit=10` argument in your URL query. For CREATE, UPDATE, and DELETE, be sure to check the status of the record, using the FETCH+ID option. 
 
 ## TOC
 
@@ -63,13 +61,15 @@ Retrieves records. Supported arguments include:
 
 - **limit**, number of records to return
 - **offset**, if limit is 5, and total records is 10, then the offset would be 6 for the following page
+- /<record id>, returns only the record queried
 
 ```
 GET https://<MY_API_INSTANCE>/api/v1/virtualserver #returns ALL records
 GET https://<MY_API_INSTANCE>/api/v1/virtualserver?limit=10 #returns 10 records
 GET https://<MY_API_INSTANCE>/api/v1/virtualserver?limit=10&offset=11 #returns the next 10 records, starting on 11
+GET https://<MY_API_INSTANCE>/api/v1/virtualserver/333300e0b65d77cd8cb9beb634bfac9b #returns only record 333300e0b65d77cd8cb9beb634bfac9b
 ```
-
+> Record IDs are dynamically generated when the service is created. It is a hash of the load balancer, IP, and ports associated with the VIP. As long as these parameters are not changed, the system will always generate the same ID for the resource.
 
 
 ### Create
