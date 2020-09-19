@@ -3,9 +3,46 @@
 Virtual servers are managed via the **virtualserver** route and package. Requests made to this route are asynchronous, with the exception of Fetch. Some clusters have over 1000 virtual services, so it's always best practice to include the `limit=10` argument in your URL query. For CREATE, UPDATE, and DELETE, be sure to check the status of the record, using the FETCH+ID option. 
 
 ## TOC
-
+- [Mechanics](#mechanics)
 - [Fields](#fields)
 - [Methods](#methods)
+
+## Mechanics
+The **virtualserver** route is the primary receiver for client requests. Before clients can start making requests, the **loadbalancers** data table must have at least one load balancer. See [loadbalancer](loadbalancer).
+
+### Create Workflow
+* Request is received by the API
+* IP address is assigned to the VIP if one is not provided (if Infoblox integration is enabled)
+* API checks database to see if VIP already exists
+* Load balancer (LB) is assigned to the VIP if one is not provided
+* API creates a database record for the resource
+* API creates a status record for the resource
+* API returns 200 to the client with initial staging data and *Creating* status
+* API create HOST records for VIP (if Infoblox integration is enabled)
+* LB manufacturer used to set SDK target
+* API connects to the target load balancer and checks to see if VIP exists
+* API builds out VIP's dependencies and ultimately creates the VIP
+* API fetches VIP from load balancer
+* API writes VIP data to database
+
+### Update Workflow
+* Request is received by the API
+* API checks to see if record exists using **ID** field
+* API creates a status record for the resource
+* API returns 200 to the client with initial staging data and *Updating* status
+* API checks to see if the record exists on the load balancer using the **SourceUUID** field.
+* API updates record and dependencies
+* API fetches VIP from load balancer
+* API writes VIP data to database
+
+### Delete Workflow
+* Request is received by the API
+* API checks to see if record exists using **ID** field
+* API creates a status record for the resource
+* API returns 200 to the client with initial staging data and *Deleting* status
+* API checks to see if the record exists on the load balancer using the **SourceUUID** field.
+* API deletes record and dependencies
+* API deletes VIP data from database
 
 ## Fields
 
@@ -17,6 +54,7 @@ This is the parent struct where the virtual server Data configuration lives. Thi
 | -------------- | ---------------- | --------- | ----------------------- | ------------------------------------------------------------ |
 | Platform       | platform         | string    | avi networks, netscaler | Used for automatic load balancer assignment and the WebUI.   |
 | LoadBalancerIP | load_balancer_ip | string    |                         | IP address of the AVI Controller *Cluster* or Netscaler management *SNIP*. Please note, this needs to be a *SNIP* that is shared across the HA pair. This field value **MUST** match a `cluster_ip` value in the ***loadbalancers*** database table. |
+| ID | id | string || Database ID of the record (Update Only) |
 
 ### Data _struct_
 
