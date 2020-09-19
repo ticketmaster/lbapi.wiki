@@ -273,5 +273,5 @@ The `/api/v1/source/virtualserver` route is used to collect all virtual server d
 - As the API receives each channel, it will add it to a LBRecordCollection list
 - Once all channels are collected, the API will write the collections to the database
 
-> The aggregation process will parse the name of the VIPs to isolate the product code. By default, if a **status* record does not exist, the status of the aggregated record will be set to *Deployed*.
+> The aggregation process will parse the name of the VIPs to isolate the product code. By default, if a *status* record does not exist, the status of the aggregated record will be set to *Deployed*.
 
