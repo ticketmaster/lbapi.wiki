@@ -5,7 +5,7 @@ Virtual servers are managed via the **virtualserver** route and package. Request
 ## TOC
 - [Mechanics](#mechanics)
 - [Fields](#fields)
-- [Methods](#methods)
+- [Handlers](#handlers)
 
 ## Mechanics
 The **virtualserver** route is the primary receiver for client requests. Before clients can start making requests, the **loadbalancers** data table must have at least one load balancer. See [loadbalancer](loadbalancer).
@@ -91,7 +91,7 @@ The following struct stores the configuration for the virtual service resource.
 | L4Profile  | l4_profile  | string    | tcp, udp, udp-fast-path-vdi, udp-per-pkt, etc. | Sets the L4 protocol. The supported profiles are defined in the [loadbalancer](https://github.com/ticketmaster/lbapi/tree/master/loadbalancer) package and part of the NetworkProfiles collection. | ALL       |
 | SSLEnabled | ssl_enabled | bool      |                                                | Enables SSL on the port.                                     | AVI       |
 
-## Methods
+## Handlers
 
 ### Fetch
 
