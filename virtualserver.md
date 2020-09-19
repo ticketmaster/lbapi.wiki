@@ -6,6 +6,7 @@ Virtual servers are managed via the **virtualserver** route and package. Request
 - [Mechanics](#mechanics)
 - [Fields](#fields)
 - [Handlers](#handlers)
+- [Aggregation](#aggregation)
 
 ## Mechanics
 The **virtualserver** route is the primary receiver for client requests. Before clients can start making requests, the **loadbalancers** data table must have at least one load balancer. See [loadbalancer](loadbalancer).
@@ -261,4 +262,16 @@ Delete requires that the DELETE HTTP Method be sent to the virtualserver route a
 ```
 DELETE https://<MY_API_INSTANCE>/api/v1/virtualserver/333300e0b65d77cd8cb9beb634bfac9b
 ```
+## Aggregation
+The `/api/v1/source/virtualserver` route is used to collect all virtual server definitions. This operation is parallelized with a fixed semaphore of 64. This semaphore can be reduced if the parallelized requests are overloading the API. 
+
+### Workflow
+- POST `/api/v1/source/virtualserver` will execute aggregation process
+- API will query the load balancer table and return the **cluster_ip** and **manufacturer** of each load balancer and compile a target list.
+- API will loop through the target list, run the *common.FetchAll()* method from within a Go routine, and throttle the Go routines based on the semaphore value.
+- Each Go routine will collect all the virtual server data from the load balancer and write a LBRecordCollection struct into a channel
+- As the API receives each channel, it will add it to a LBRecordCollection list
+- Once all channels are collected, the API will write the collections to the database
+
+> The aggregation process will parse the name of the VIPs to isolate the product code. By default, if a **status* record does not exist, the status of the aggregated record will be set to *Deployed*.
 
