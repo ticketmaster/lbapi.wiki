@@ -214,6 +214,7 @@ PUT https://<MY_API_INSTANCE>/api/v1/virtualserver
    "_source_status":"deployed"
 }
 ```
+> **WARNING** omitting any fields or structs containing data may result in the removal of that setting. There currently isn't a PATCH method, so the entire configuration file must be submitted. For instance, if you have three bindings, and you submit a payload with two, it will remove the missing binding from the configuration!
 
 ### Delete
 
