@@ -263,7 +263,7 @@ Delete requires that the DELETE HTTP Method be sent to the virtualserver route a
 DELETE https://<MY_API_INSTANCE>/api/v1/virtualserver/333300e0b65d77cd8cb9beb634bfac9b
 ```
 ## Aggregation
-The `/api/v1/source/virtualserver` route is used to collect all virtual server definitions. This operation is parallelized with a fixed semaphore of 64. This semaphore can be reduced if the parallelized requests are overloading the API. 
+The `/api/v1/source/virtualserver` route is used to collect all virtual server definitions. This operation is both concurrent and parallelized with a fixed semaphore of 64. This semaphore can be reduced if the parallelized requests are overloading the API. 
 
 ### Workflow
 - POST `/api/v1/source/virtualserver` will execute aggregation process
