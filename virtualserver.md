@@ -13,8 +13,8 @@ The **virtualserver** route is the primary receiver for client requests. Before 
 ### Create Workflow
 * Request is received by the API
 * IP address is assigned to the VIP if one is not provided (if Infoblox integration is enabled)
-* API checks database to see if VIP already exists
 * Load balancer (LB) is assigned to the VIP if one is not provided
+* API checks database to see if VIP already exists
 * API creates a database record for the resource
 * API creates a status record for the resource
 * API returns 200 to the client with initial staging data and *Creating* status
